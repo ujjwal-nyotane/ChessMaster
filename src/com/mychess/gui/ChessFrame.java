@@ -1,13 +1,24 @@
 package com.mychess.gui;
 
+import java.awt.CardLayout;
+
+
 import javax.swing.JFrame;
+import javax.swing.JPanel;
 
 public class ChessFrame {
 
     public static void initFrame() {
         JFrame jframe = new JFrame("Chess 1.0.1 beta");
 
-        jframe.add(new ChessBoard());
+        CardLayout cardLayout =  new CardLayout();
+        JPanel masterPanel = new JPanel(cardLayout);
+        ChessBoard chessBoard = new ChessBoard();
+        MainMenuPanel mainMenuPanel = new MainMenuPanel(()-> {cardLayout.show(masterPanel ,"GAME");});
+        masterPanel.add(mainMenuPanel,"MENU");
+        masterPanel.add(chessBoard,"GAME");
+        cardLayout.show(masterPanel,"MENU");
+        jframe.add(masterPanel);
         jframe.setResizable(false);
         jframe.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
