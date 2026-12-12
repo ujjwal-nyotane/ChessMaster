@@ -8,12 +8,14 @@ import javax.swing.JPanel;
 
 public class ChessFrame {
 
+    
+
     public static void initFrame() {
         JFrame jframe = new JFrame("Chess 1.0.1 beta");
 
         CardLayout cardLayout =  new CardLayout();
         JPanel masterPanel = new JPanel(cardLayout);
-        ChessBoard chessBoard = new ChessBoard();
+        ChessBoard chessBoard = new ChessBoard(()->{cardLayout.show(masterPanel,"MENU");});
         MainMenuPanel mainMenuPanel = new MainMenuPanel(()-> {cardLayout.show(masterPanel ,"GAME");});
         masterPanel.add(mainMenuPanel,"MENU");
         masterPanel.add(chessBoard,"GAME");

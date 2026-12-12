@@ -19,8 +19,10 @@ public class ChessBoard extends JPanel {
     private int selectedRow = -1;
     private int selectedCol = -1;
     private PieceColor currentTurn = PieceColor.WHITE;
+    private Runnable backtomenu;
 
-    public ChessBoard() {
+    public ChessBoard(Runnable backtomenu) {
+        this.backtomenu = backtomenu;
         this.board = new Board();
         setLayout(new GridLayout(8, 8));
         for (int i = 0; i < 8; i++) {
@@ -50,33 +52,39 @@ public class ChessBoard extends JPanel {
     void updateBoard() {
         for (int i = 0; i < 8; i++) {
             for (int j = 0; j < 8; j++) {
-                Piece piece = board.getPiece(i, j);
+                int boardRow = toBoardCoord(i);
+                int boardCol = toBoardCoord(j);
+                Piece piece = board.getPiece(boardRow, boardCol);
                 squares[i][j].setIcon(ImageLoader.getPiece(piece));
             }
         }
     }
 
-    void handleSquareClick(int r, int c) {
+    void handleSquareClick(int viewR, int viewC) {
+        int r = toBoardCoord(viewR);
+        int c = toBoardCoord(viewC);
         if (selectedRow == -1) {
             Piece piece = board.getPiece(r, c);
             if (piece != null && piece.getcolor() == currentTurn) {
                 selectedRow = r;
                 selectedCol = c;
-                squares[r][c].setSelectedSquare(true);
+                squares[viewR][viewC].setSelectedSquare(true);
             }
         } else {
             if (selectedRow == r && selectedCol == c) {
-                squares[r][c].setSelectedSquare(false);
+                squares[viewR][viewC].setSelectedSquare(false);
                 selectedCol = -1;
                 selectedRow = -1;
             } else if (board.getPiece(r, c) != null && board.getPiece(r, c).getcolor() == currentTurn) {
-                squares[selectedRow][selectedCol].setSelectedSquare(false);
+                squares[toBoardCoord(selectedRow)][toBoardCoord(selectedCol)].setSelectedSquare(false);
                 selectedRow = r;
                 selectedCol = c;
-                squares[r][c].setSelectedSquare(true);
+                squares[viewR][viewC].setSelectedSquare(true);
             } else if (board.isValidMove(selectedRow, selectedCol, r, c)) {
-                squares[selectedRow][selectedCol].setSelectedSquare(false);
-                boolean kingCaptured = board.getPiece(r, c) != null && board.getPiece(r, c).getType() == PieceType.KING? true: false;
+                squares[toBoardCoord(selectedRow)][toBoardCoord(selectedCol)].setSelectedSquare(false);
+                boolean kingCaptured = board.getPiece(r, c) != null && board.getPiece(r, c).getType() == PieceType.KING
+                        ? true
+                        : false;
                 PieceColor winningcolor = currentTurn;
                 board.movePiece(selectedRow, selectedCol, r, c);
                 currentTurn = currentTurn.opposite();
@@ -84,26 +92,31 @@ public class ChessBoard extends JPanel {
                 selectedCol = -1;
                 updateBoard();
                 if (kingCaptured) {
-                    String a = (PieceColor.WHITE==winningcolor ? "WHITE" : "BLACK")   + "Winner/n Do you want to play AGain";
-                    int choice = JOptionPane.showConfirmDialog(this,a,"Game Over", JOptionPane.YES_NO_OPTION);
-                    if (choice == JOptionPane.YES_OPTION) {
-                        resetGame();
-                    } else {
-                        System.exit(0);
+                    String a = (PieceColor.WHITE == winningcolor ? "WHITE" : "BLACK") + "Winner";
+                    int choice = JOptionPane.showConfirmDialog(this, a, "Game Over", JOptionPane.DEFAULT_OPTION);
+                    if (choice == JOptionPane.OK_OPTION || choice == JOptionPane.CANCEL_OPTION) {
+                        backtomenu.run();
                     }
                 }
-
             }
         }
     }
 
     void resetGame() {
         this.board = new Board();
-        currentTurn=PieceColor.WHITE;
-        selectedCol=-1;
-        selectedRow=-1;
+        currentTurn = PieceColor.WHITE;
+        selectedCol = -1;
+        selectedRow = -1;
         updateBoard();
 
+    }
+
+    boolean isFlipped() {
+        return currentTurn == PieceColor.BLACK;
+    }
+
+    int toBoardCoord(int coord) {
+        return isFlipped() ? 7 - coord : coord;
     }
 
 }
