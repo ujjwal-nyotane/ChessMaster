@@ -10,6 +10,11 @@ public class Piece {
         this.type=type;
         hasMoved=false;
     }
+    public Piece(PieceColor color,PieceType type,boolean hasMoved){
+        this.color=color;
+        this.type=type;
+        this.hasMoved=hasMoved;
+    }
     public PieceColor getcolor(){
         return this.color;
     }

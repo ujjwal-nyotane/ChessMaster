@@ -14,6 +14,17 @@ public enum PieceColor {
                 return WHITE;
         }
     }
+    public static PieceColor getPieceColor(char a){
+        switch (a) {
+            case 'B':
+                return BLACK;
+        
+            case 'W':
+                return WHITE;
+            
+        }
+        return null;
+    }
 
 }
 

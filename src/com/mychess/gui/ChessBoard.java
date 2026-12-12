@@ -118,5 +118,6 @@ public class ChessBoard extends JPanel {
     int toBoardCoord(int coord) {
         return isFlipped() ? 7 - coord : coord;
     }
+    
 
 }

@@ -6,5 +6,24 @@ public enum PieceType {
     BISHOP,
     ROOK,
     QUEEN,
-    KING
+    KING;
+
+    public static PieceType getPieceType(char a) {
+        switch (a) {
+            case 'P':
+                return PAWN;
+            case 'B':
+                return BISHOP;
+            case 'R':
+                return ROOK;
+            case 'N':
+                return KNIGHT;
+            case 'Q':
+                return QUEEN;
+            case 'K':
+                return KING;
+
+        }
+        return null;
+    }
 }

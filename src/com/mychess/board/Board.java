@@ -95,62 +95,116 @@ public class Board {
         return false;
     }
 
-    boolean isPathClear(int fromrow,int fromcol, int torow,int tocol){
-        int rowdir= Integer.compare(torow, fromrow);
+    boolean isPathClear(int fromrow, int fromcol, int torow, int tocol) {
+        int rowdir = Integer.compare(torow, fromrow);
         int coldir = Integer.compare(tocol, fromcol);
-        System.out.println(fromrow+" "+fromcol+" "+torow+" "+tocol);
-        System.out.println(rowdir+" "+coldir);
-        int currRow = fromrow+rowdir;
-        int currCol =fromcol+coldir;
+        System.out.println(fromrow + " " + fromcol + " " + torow + " " + tocol);
+        System.out.println(rowdir + " " + coldir);
+        int currRow = fromrow + rowdir;
+        int currCol = fromcol + coldir;
 
-        while(currRow!=torow|| currCol!=tocol){
-            if(getPiece(currRow, currCol)!=null) return false;
-            currRow +=rowdir;
-            currCol +=coldir;
+        while (currRow != torow || currCol != tocol) {
+            if (getPiece(currRow, currCol) != null)
+                return false;
+            currRow += rowdir;
+            currCol += coldir;
         }
 
         return true;
 
     }
-    boolean isValidRookMove(int fromrow,int fromcol, int torow,int tocol){
-        if((fromrow==torow || fromcol==tocol)&& isPathClear(fromrow, fromcol, torow, tocol)){
+
+    boolean isValidRookMove(int fromrow, int fromcol, int torow, int tocol) {
+        if ((fromrow == torow || fromcol == tocol) && isPathClear(fromrow, fromcol, torow, tocol)) {
             return true;
         }
         return false;
     }
-    boolean isValidBishopMove(int fromrow,int fromcol, int torow,int tocol){
-        if(Math.abs(torow-fromrow)==Math.abs(tocol-fromcol) && isPathClear(fromrow, fromcol, torow, tocol)){
+
+    boolean isValidBishopMove(int fromrow, int fromcol, int torow, int tocol) {
+        if (Math.abs(torow - fromrow) == Math.abs(tocol - fromcol) && isPathClear(fromrow, fromcol, torow, tocol)) {
             return true;
         }
         return false;
     }
-    boolean isValidQueenMove(int fromrow,int fromcol, int torow,int tocol){
-        if(isValidBishopMove(fromrow, fromcol, torow, tocol) || isValidRookMove(fromrow, fromcol, torow, tocol)){
+
+    boolean isValidQueenMove(int fromrow, int fromcol, int torow, int tocol) {
+        if (isValidBishopMove(fromrow, fromcol, torow, tocol) || isValidRookMove(fromrow, fromcol, torow, tocol)) {
             return true;
         }
         return false;
     }
-    boolean isValidKingMove(int fromrow,int fromcol, int torow,int tocol){
-        if(Math.abs(torow-fromrow)<=1 && Math.abs(tocol-fromcol)<=1){
+
+    boolean isValidKingMove(int fromrow, int fromcol, int torow, int tocol) {
+        if (Math.abs(torow - fromrow) <= 1 && Math.abs(tocol - fromcol) <= 1) {
             return true;
         }
         return false;
     }
-    boolean isValidPawnMove(int fromrow,int fromcol, int torow,int tocol){
+
+    boolean isValidPawnMove(int fromrow, int fromcol, int torow, int tocol) {
         Piece piece = getPiece(fromrow, fromcol);
-        int direction = piece.getcolor()==PieceColor.WHITE?-1:1;
-        if(tocol==fromcol && torow == fromrow+direction && getPiece(torow, tocol)==null){
+        int direction = piece.getcolor() == PieceColor.WHITE ? -1 : 1;
+        if (tocol == fromcol && torow == fromrow + direction && getPiece(torow, tocol) == null) {
             return true;
         }
-        if(!piece.hasMoved() && tocol==fromcol && torow == fromrow+2*direction && getPiece(torow, tocol)==null && getPiece(fromrow+direction,fromcol)==null){
+        if (!piece.hasMoved() && tocol == fromcol && torow == fromrow + 2 * direction && getPiece(torow, tocol) == null
+                && getPiece(fromrow + direction, fromcol) == null) {
             return true;
         }
-        if(Math.abs(tocol-fromcol)==1 && torow == fromrow+direction && getPiece(torow, tocol)!=null && getPiece(torow, tocol).getcolor()!=piece.getcolor()){
+        if (Math.abs(tocol - fromcol) == 1 && torow == fromrow + direction && getPiece(torow, tocol) != null
+                && getPiece(torow, tocol).getcolor() != piece.getcolor()) {
             return true;
         }
 
         return false;
     }
 
+    public String serialize() {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < 8; i++) {
+            for (int j = 0; j < 8; j++) {
+                if (grid[i][j] == null) {
+                    sb.append(". ");
+                } else {
+                    char c = grid[i][j].getcolor().toString().toUpperCase().charAt(0);
+                    char t = grid[i][j].getType() == PieceType.KNIGHT ? 'N'
+                            : grid[i][j].getType().toString().toUpperCase().charAt(0);
+                    char m = grid[i][j].hasMoved() ? '1' : '0';
+                    sb.append(c + t + m + " ");
+                }
+            }
+        }
+
+        return sb.toString().trim();
+    }
+
+    public static Board deserialize(String data) {
+        String[] pieces = data.split("\\s+");
+        try {
+            if (pieces.length != 64)
+                throw new IllegalArgumentException();
+            Board loadedgame = new Board();
+             for(int i=0;i<8;i++){
+            for(int j=0;j<8;j++){
+                if(pieces[i*8+j].equals(".")) {
+                    loadedgame.grid[i][j]=null;
+                }
+                else{
+                    PieceColor c = PieceColor.getPieceColor(pieces[i*8+j].charAt(0));
+                    PieceType t = PieceType.getPieceType(pieces[i*8+j].charAt(1));
+                    boolean m = pieces[i*8+j].charAt(1)=='1'?true:false;
+                    loadedgame.grid[i][j] = new Piece(c, t, m);
+                    }
+                }
+            }
+            return loadedgame;
+        }
+
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error in Board.java deserialize method");
+        }
+        return null;
+    }
 
 }

@@ -12,6 +12,7 @@ import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableModel;
 import java.awt.Color;
+import java.awt.FlowLayout;
 import java.awt.Font;
 
 public class LoadGamePanel extends JPanel {
@@ -59,6 +60,24 @@ public class LoadGamePanel extends JPanel {
         JButton deleteButton = new JButton("Delete");
         JButton backButton = new JButton("Back");
         loadButton.setEnabled(false);
+        deleteButton.setEnabled(false);
+
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));
+        buttonPanel.add(loadButton);
+        buttonPanel.add(deleteButton);
+        buttonPanel.add(backButton);
+
+        backButton.addActionListener(e -> onMenu.run());
+
+        savedGames.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                loadButton.setEnabled(savedGames.getSelectedRow() != -1);
+                deleteButton.setEnabled(savedGames.getSelectedRow() != -1);
+            }
+        });
+
+        add(buttonPanel, BorderLayout.SOUTH);
+        buttonPanel.setBackground(new Color(181, 136, 99));
 
     }
 
