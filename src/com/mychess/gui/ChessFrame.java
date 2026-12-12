@@ -5,6 +5,7 @@ import java.awt.CardLayout;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;
+import com.mychess.gui.LoadGamePanel;
 
 public class ChessFrame {
 
@@ -16,9 +17,11 @@ public class ChessFrame {
         CardLayout cardLayout =  new CardLayout();
         JPanel masterPanel = new JPanel(cardLayout);
         ChessBoard chessBoard = new ChessBoard(()->{cardLayout.show(masterPanel,"MENU");});
-        MainMenuPanel mainMenuPanel = new MainMenuPanel(()-> {cardLayout.show(masterPanel ,"GAME");});
+        MainMenuPanel mainMenuPanel = new MainMenuPanel(()-> {cardLayout.show(masterPanel ,"GAME");},()-> {cardLayout.show(masterPanel ,"LOAD");});
+        LoadGamePanel loadGamePanel = new LoadGamePanel(()-> {cardLayout.show(masterPanel ,"GAME");},()-> {cardLayout.show(masterPanel ,"MENU");});
         masterPanel.add(mainMenuPanel,"MENU");
         masterPanel.add(chessBoard,"GAME");
+        masterPanel.add(loadGamePanel,"LOAD");
         cardLayout.show(masterPanel,"MENU");
         jframe.add(masterPanel);
         jframe.setResizable(false);

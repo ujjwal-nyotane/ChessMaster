@@ -87,7 +87,7 @@ public class ChessBoard extends JPanel {
                         : false;
                 PieceColor winningcolor = currentTurn;
                 board.movePiece(selectedRow, selectedCol, r, c);
-                currentTurn = currentTurn.opposite();
+                if(!kingCaptured) currentTurn = currentTurn.opposite();
                 selectedRow = -1;
                 selectedCol = -1;
                 updateBoard();

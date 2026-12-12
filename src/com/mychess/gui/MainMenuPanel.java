@@ -11,7 +11,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 
 public class MainMenuPanel extends JPanel {
-    public MainMenuPanel(Runnable onstart) {
+    public MainMenuPanel(Runnable onstart,Runnable onLoad) {
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         add(Box.createVerticalGlue());
 
@@ -34,7 +34,7 @@ public class MainMenuPanel extends JPanel {
         JButton load = new JButton("Load Game");
         load.setPreferredSize(new Dimension(220, 50));
         load.setMaximumSize(new Dimension(220, 50));
-
+        load.addActionListener(e -> onLoad.run());
         load.setAlignmentX(CENTER_ALIGNMENT);
         add(load);
 
