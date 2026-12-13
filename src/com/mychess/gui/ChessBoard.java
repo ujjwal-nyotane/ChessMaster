@@ -150,6 +150,7 @@ public class ChessBoard extends JPanel {
     public void loadGame(String board_str, PieceColor currentturn){
         board = Board.deserialize(board_str);
         currentTurn = currentturn;
+        updateBoard();
 
     }
     void saveGame(){

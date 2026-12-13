@@ -19,16 +19,17 @@ public class ChessFrame {
         ChessBoard chessBoard = new ChessBoard(() -> {
             cardLayout.show(masterPanel, "MENU");
         });
-        
-        MainMenuPanel mainMenuPanel = new MainMenuPanel(() -> {
-            cardLayout.show(masterPanel, "GAME");
-        }, () -> {
-            cardLayout.show(masterPanel, "LOAD");
-        });
         LoadGamePanel loadGamePanel = new LoadGamePanel(() -> {
             cardLayout.show(masterPanel, "GAME");
         }, () -> {
             cardLayout.show(masterPanel, "MENU");
+        },
+                chessBoard);
+        MainMenuPanel mainMenuPanel = new MainMenuPanel(() -> {
+            cardLayout.show(masterPanel, "GAME");
+        }, () -> {
+            cardLayout.show(masterPanel, "LOAD");
+            loadGamePanel.getSavedGame();
         });
 
         masterPanel.add(mainMenuPanel, "MENU");

@@ -21,15 +21,18 @@ import java.awt.Font;
 import java.util.List;
 
 public class LoadGamePanel extends JPanel {
-
+    private ChessBoard chessBoard;
     private DefaultTableModel tablemodel;
     private JTable savedGames;
     private CardLayout cardLayout;
     private JPanel contentPanel;
     private int selectedRow;
     private List<SavedGame> list;
+    private Runnable onStart;
 
-    public LoadGamePanel(Runnable onStart, Runnable onMenu) {
+    public LoadGamePanel(Runnable onStart, Runnable onMenu,ChessBoard chessBoard) {
+        this.chessBoard = chessBoard;
+        this.onStart =onStart;
         setLayout(new BorderLayout(10, 10));
 
         JLabel label = new JLabel("Load Game");
@@ -83,7 +86,7 @@ public class LoadGamePanel extends JPanel {
 
         savedGames.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
-                if(savedGames.getSelectedRow()!=-1) 
+                if(savedGames.getSelectedRow()!=-1) selectedRow=savedGames.getSelectedRow();
                 loadButton.setEnabled(savedGames.getSelectedRow() != -1);
                 deleteButton.setEnabled(savedGames.getSelectedRow() != -1);
             }
@@ -107,7 +110,7 @@ public class LoadGamePanel extends JPanel {
     public void getSavedGame() {
         tablemodel.setRowCount(0);
         selectedRow=-1;
-        list = JDBC.getAllSavedGames()
+        list = JDBC.getAllSavedGames();
         for( SavedGame game :list){
         tablemodel.addRow(new Object[] {
                 game.name(),
@@ -119,11 +122,17 @@ public class LoadGamePanel extends JPanel {
         updateEmptyState();
     }
     public void handleDelete(){
+        if(selectedRow!=-1){
+            System.out.println(list.get(savedGames.convertRowIndexToModel(selectedRow)));
+            JDBC.deleteGame(list.get(savedGames.convertRowIndexToModel(selectedRow)).id());
+            getSavedGame();
 
+        }
     }
     public void loadGame(){
         if(selectedRow!=-1){
-            ChessBoard.loadGame(list.get(savedGames.convertRowIndexToModel(selectedRow)).boardState(),list.get(savedGames.convertRowIndexToModel(selectedRow)).currentTurn())
+            chessBoard.loadGame(list.get(savedGames.convertRowIndexToModel(selectedRow)).boardState(),list.get(savedGames.convertRowIndexToModel(selectedRow)).currentTurn());
+            onStart.run();
         }
     }
     
