@@ -185,23 +185,22 @@ public class Board {
             if (pieces.length != 64)
                 throw new IllegalArgumentException();
             Board loadedgame = new Board();
-             for(int i=0;i<8;i++){
-            for(int j=0;j<8;j++){
-                if(pieces[i*8+j].equals(".")) {
-                    loadedgame.grid[i][j]=null;
-                }
-                else{
-                    PieceColor c = PieceColor.getPieceColor(pieces[i*8+j].charAt(0));
-                    PieceType t = PieceType.getPieceType(pieces[i*8+j].charAt(1));
-                    boolean m = pieces[i*8+j].charAt(1)=='1'?true:false;
-                    loadedgame.grid[i][j] = new Piece(c, t, m);
+            for (int i = 0; i < 8; i++) {
+                for (int j = 0; j < 8; j++) {
+                    if (pieces[i * 8 + j].equals(".")) {
+                        loadedgame.grid[i][j] = null;
+                    } else {
+                        PieceColor c = PieceColor.getPieceColor(pieces[i * 8 + j].charAt(0));
+                        PieceType t = PieceType.getPieceType(pieces[i * 8 + j].charAt(1));
+                        boolean m = pieces[i * 8 + j].charAt(1) == '1' ? true : false;
+                        loadedgame.grid[i][j] = new Piece(c, t, m);
                     }
                 }
             }
             return loadedgame;
-        }
 
-        } catch (IllegalArgumentException e) {
+        } 
+        catch (IllegalArgumentException e) {
             System.out.println("Error in Board.java deserialize method");
         }
         return null;
