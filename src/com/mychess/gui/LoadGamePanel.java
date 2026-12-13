@@ -11,9 +11,14 @@ import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableModel;
+
+import com.mychess.database.JDBC;
+import com.mychess.database.SavedGame;
+
 import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.util.List;
 
 public class LoadGamePanel extends JPanel {
 
@@ -21,6 +26,8 @@ public class LoadGamePanel extends JPanel {
     private JTable savedGames;
     private CardLayout cardLayout;
     private JPanel contentPanel;
+    private int selectedRow;
+    private List<SavedGame> list;
 
     public LoadGamePanel(Runnable onStart, Runnable onMenu) {
         setLayout(new BorderLayout(10, 10));
@@ -29,7 +36,7 @@ public class LoadGamePanel extends JPanel {
         label.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 48));
         add(label, BorderLayout.NORTH);
 
-        String[] columns = { "Name", "Cuurent Turn", "Time Saved" };
+        String[] columns = { "name", "Cuurent Turn", "Time Saved" };
         tablemodel = new DefaultTableModel(columns, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -59,6 +66,7 @@ public class LoadGamePanel extends JPanel {
         JButton loadButton = new JButton("Load Selected");
         JButton deleteButton = new JButton("Delete");
         JButton backButton = new JButton("Back");
+        JButton refresh = new JButton("Refresh");
         loadButton.setEnabled(false);
         deleteButton.setEnabled(false);
 
@@ -66,19 +74,24 @@ public class LoadGamePanel extends JPanel {
         buttonPanel.add(loadButton);
         buttonPanel.add(deleteButton);
         buttonPanel.add(backButton);
+        buttonPanel.add(refresh);
 
         backButton.addActionListener(e -> onMenu.run());
+        refresh.addActionListener(e->getSavedGame());
+        loadButton.addActionListener(e->loadGame());
+        deleteButton.addActionListener(e->handleDelete());
 
         savedGames.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
+                if(savedGames.getSelectedRow()!=-1) 
                 loadButton.setEnabled(savedGames.getSelectedRow() != -1);
                 deleteButton.setEnabled(savedGames.getSelectedRow() != -1);
             }
         });
-
+        scrollPane.setBackground(new Color(181, 136, 99));
         add(buttonPanel, BorderLayout.SOUTH);
         buttonPanel.setBackground(new Color(181, 136, 99));
-
+        getSavedGame();
     }
 
     private void updateEmptyState() {
@@ -91,11 +104,27 @@ public class LoadGamePanel extends JPanel {
         repaint();
     }
 
-    public void addSavedGame(String name, String turn, String dateTime) {
+    public void getSavedGame() {
+        tablemodel.setRowCount(0);
+        selectedRow=-1;
+        list = JDBC.getAllSavedGames()
+        for( SavedGame game :list){
         tablemodel.addRow(new Object[] {
-                name, turn, dateTime
+                game.name(),
+                game.currentTurn(),
+                game.savedAt()
         });
+    }
 
         updateEmptyState();
     }
+    public void handleDelete(){
+
+    }
+    public void loadGame(){
+        if(selectedRow!=-1){
+            ChessBoard.loadGame(list.get(savedGames.convertRowIndexToModel(selectedRow)).boardState(),list.get(savedGames.convertRowIndexToModel(selectedRow)).currentTurn())
+        }
+    }
+    
 }

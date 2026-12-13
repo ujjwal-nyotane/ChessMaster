@@ -171,7 +171,7 @@ public class Board {
                     char t = grid[i][j].getType() == PieceType.KNIGHT ? 'N'
                             : grid[i][j].getType().toString().toUpperCase().charAt(0);
                     char m = grid[i][j].hasMoved() ? '1' : '0';
-                    sb.append(c + t + m + " ");
+                    sb.append(""+c + t + m + " ");
                 }
             }
         }
@@ -192,7 +192,7 @@ public class Board {
                     } else {
                         PieceColor c = PieceColor.getPieceColor(pieces[i * 8 + j].charAt(0));
                         PieceType t = PieceType.getPieceType(pieces[i * 8 + j].charAt(1));
-                        boolean m = pieces[i * 8 + j].charAt(1) == '1' ? true : false;
+                        boolean m = pieces[i * 8 + j].charAt(2) == '1' ? true : false;
                         loadedgame.grid[i][j] = new Piece(c, t, m);
                     }
                 }

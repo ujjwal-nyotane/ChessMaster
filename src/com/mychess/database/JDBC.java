@@ -1,7 +1,6 @@
 package com.mychess.database;
 
 import java.sql.Connection;
-import java.sql.Driver;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -15,42 +14,34 @@ public class JDBC {
     private static String url = "jdbc:mysql://localhost:3306/chess_db";
     private static String username = "root";
     private static String password = "dbms";
-
-    public static void main(String[] args) {
+    static {
+        ensureTableExists();
+    }
+    public static void ensureTableExists() {
 
         try {
 
             // Establish database connection
             Connection con = DriverManager.getConnection(url, username, password);
-
-            System.out.println("Database Connected Successfully!");
-            ensureTableExists(con);
-            // Close the connection
+            String sql = """
+                    Create table if not exists saved_games(
+                        id int auto_increment primary key,
+                        name varchar(50),
+                        board_state varchar(500),
+                        current_Turn enum('BLACK','WHITE'),
+                        saved_at TimeStamp default current_timestamp
+                    );
+                    """;
+            PreparedStatement statement = con.prepareStatement(sql);
+            statement.executeUpdate();
+            System.out.println("Tbale create or skipped");
             con.close();
-
-            System.out.println("Connection Closed!");
-
         } catch (SQLException e) {
 
             System.out.println("Database Failed!");
 
             e.printStackTrace();
         }
-    }
-
-    public static void ensureTableExists(Connection con) throws SQLException {
-        String sql = """
-                Create table if not exists saved_games(
-                    id int auto_increment primary key,
-                    name varchar(50),
-                    board_state varchar(500),
-                    current_Turn enum('BLACK','WHITE'),
-                    saved_at TimeStamp default current_timestamp
-                );
-                """;
-        PreparedStatement statement = con.prepareStatement(sql);
-        statement.executeUpdate();
-        System.out.println("Tbale create or skipped");
 
     }
 
@@ -94,31 +85,29 @@ public class JDBC {
         }
     }
 
-    public static List<SavedGame> getAllSavedGames(){
+    public static List<SavedGame> getAllSavedGames() {
         List<SavedGame> savedGamesList = new ArrayList<>();
 
-        try{
-            Connection con = DriverManager.getConnection(url,username,password);
+        try {
+            Connection con = DriverManager.getConnection(url, username, password);
             PreparedStatement statement = con.prepareStatement("""
-                select * from saved_games;     
-            """);
+                        select * from saved_games order by saved_at desc;
+                    """);
             ResultSet result = statement.executeQuery();
-            while(result.next()){
+            while (result.next()) {
                 savedGamesList.add(new SavedGame(
-                    result.getInt("id"),
-                    result.getString("name"),
-                    result.getString("board_state"),
-                    PieceColor.valueOf(result.getString("current_Turn")),
-                    result.getTimestamp("saved_at").toLocalDateTime()
-                ));
+                        result.getInt("id"),
+                        result.getString("name"),
+                        result.getString("board_state"),
+                        PieceColor.valueOf(result.getString("current_Turn")),
+                        result.getTimestamp("saved_at").toLocalDateTime()));
             }
             con.close();
-        }
-        catch(SQLException e){
+        } catch (SQLException e) {
             System.out.println("Error while fetching the rows ");
             e.printStackTrace();
         }
         return savedGamesList;
     }
-    
+
 }

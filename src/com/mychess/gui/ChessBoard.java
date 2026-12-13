@@ -1,14 +1,20 @@
 package com.mychess.gui;
 
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+
+import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 
 import java.awt.GridLayout;
-
+import java.awt.FlowLayout;
 import com.mychess.board.Board;
-
+import com.mychess.database.JDBC;
 import com.mychess.pieces.Piece;
 import com.mychess.pieces.PieceColor;
 import com.mychess.pieces.PieceType;
@@ -20,11 +26,32 @@ public class ChessBoard extends JPanel {
     private int selectedCol = -1;
     private PieceColor currentTurn = PieceColor.WHITE;
     private Runnable backtomenu;
-
+    private int gameid;
+    
     public ChessBoard(Runnable backtomenu) {
         this.backtomenu = backtomenu;
         this.board = new Board();
-        setLayout(new GridLayout(8, 8));
+        setLayout(new BorderLayout());
+        JPanel buttonContainer = new JPanel();
+        buttonContainer.setLayout(new BoxLayout(buttonContainer,BoxLayout.Y_AXIS));
+        buttonContainer.setBorder(BorderFactory.createEmptyBorder(10, 10, 0, 10));
+
+        JButton save = new JButton("Save");
+        JButton back = new JButton("Back");
+
+        buttonContainer.add(save);
+        buttonContainer.add(Box.createVerticalStrut(20));
+        buttonContainer.add(back);
+        buttonContainer.setBackground(new Color(200, 200, 200));
+
+        
+
+        back.addActionListener(e -> backtomenu.run());
+        save.addActionListener(e -> saveGame());
+
+        add(buttonContainer,BorderLayout.WEST);
+        JPanel mainchess = new JPanel();
+        mainchess.setLayout(new GridLayout(8, 8));
         for (int i = 0; i < 8; i++) {
             for (int j = 0; j < 8; j++) {
                 ChessSquare square = new ChessSquare(i, j);
@@ -37,14 +64,15 @@ public class ChessBoard extends JPanel {
 
                 squares[i][j] = square;
 
-                add(squares[i][j]);
+                mainchess.add(squares[i][j]);
 
                 final int row = i;
                 final int col = j;
                 square.addActionListener(e -> handleSquareClick(row, col));
             }
         }
-        setPreferredSize(new Dimension(800, 800));
+        mainchess.setPreferredSize(new Dimension(800, 800));
+        add(mainchess,BorderLayout.CENTER);
         updateBoard();
 
     }
@@ -119,5 +147,17 @@ public class ChessBoard extends JPanel {
         return isFlipped() ? 7 - coord : coord;
     }
     
+    public void loadGame(String board_str, PieceColor currentturn){
+        board = Board.deserialize(board_str);
+        currentTurn = currentturn;
 
+    }
+    void saveGame(){
+
+        boolean saved = JDBC.saveGame("SaveGAme", board.serialize(), currentTurn);
+        if(saved) System.out.println("Saved Succesfully");
+        else{
+            System.out.println("Unable to Save");
+        }
+    }
 }
