@@ -27,6 +27,7 @@ public class ChessFrame {
                 chessBoard);
         MainMenuPanel mainMenuPanel = new MainMenuPanel(() -> {
             cardLayout.show(masterPanel, "GAME");
+            chessBoard.resetGame();
         }, () -> {
             cardLayout.show(masterPanel, "LOAD");
             loadGamePanel.getSavedGame();

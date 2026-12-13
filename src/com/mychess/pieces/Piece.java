@@ -27,4 +27,7 @@ public class Piece {
     public void markMoved(){
         hasMoved=true;
     }
+    public String toString(){
+        return this.getcolor().toString()+getType().toString();
+    }
 }

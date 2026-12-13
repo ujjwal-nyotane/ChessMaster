@@ -139,6 +139,57 @@ public class Board {
         if (Math.abs(torow - fromrow) <= 1 && Math.abs(tocol - fromcol) <= 1) {
             return true;
         }
+        if (Math.abs(fromcol - tocol) == 2 && torow == fromrow && !getPiece(fromrow, fromcol).hasMoved()) {
+            System.out.println(fromcol + "" + tocol);
+            if (tocol > fromcol && getPiece(torow, 7)!=null && getPiece(torow, 7).getType() == PieceType.ROOK && !getPiece(torow, 7).hasMoved()) {
+                int rookCol = 7;
+                if (isPathClear(fromrow, fromcol, torow, rookCol)
+                        && !isUnderAttack(fromrow, fromcol, getPiece(fromrow, fromcol).getcolor().opposite())) {
+                    movePiece(fromrow, rookCol, torow, 5);
+                    return true;
+                }
+            }
+            if (tocol < fromcol && getPiece(torow, 0)!=null &&   getPiece(torow, 0).getType() == PieceType.ROOK && !getPiece(torow, 0).hasMoved()) {
+                int rookCol = 0;
+                if (isPathClear(fromrow, fromcol, torow, rookCol)
+                        && !isUnderAttack(fromrow, fromcol, getPiece(fromrow, fromcol).getcolor().opposite())) {
+                    movePiece(fromrow, rookCol, torow, 3);
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    boolean isUnderAttack(int row, int col, PieceColor attacker) {
+
+        for (int i = 0; i < 8; i++) {
+            for (int j = 0; j < 8; j++) {
+
+                if (getPiece(i, j) != null && getPiece(i, j).getcolor() == attacker) {
+                    switch (getPiece(i, j).getType()) {
+                        case ROOK:
+                            if (isValidRookMove(i, j, row, col)) return true;
+                            break;
+                        case BISHOP:
+                            if(isValidBishopMove(i, j, row, col)) return true;
+                            break;
+                        case QUEEN:
+                            if(isValidQueenMove(i, j, row, col)) return true;
+                            break;
+                        case KNIGHT:
+                            if(isValidKnightMove(i, j, row, col)) return true;
+                            break;
+                        case PAWN:
+                            if(isValidPawnMove(i, j, row, col)) return true;
+                            break;
+                        case KING:
+                            if(isValidKingMove(i, j, row, col)) return true;
+                            break;
+                    }
+                }
+            }
+        }
         return false;
     }
 
@@ -171,7 +222,7 @@ public class Board {
                     char t = grid[i][j].getType() == PieceType.KNIGHT ? 'N'
                             : grid[i][j].getType().toString().toUpperCase().charAt(0);
                     char m = grid[i][j].hasMoved() ? '1' : '0';
-                    sb.append(""+c + t + m + " ");
+                    sb.append("" + c + t + m + " ");
                 }
             }
         }
@@ -199,8 +250,7 @@ public class Board {
             }
             return loadedgame;
 
-        } 
-        catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException e) {
             System.out.println("Error in Board.java deserialize method");
         }
         return null;
