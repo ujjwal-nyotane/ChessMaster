@@ -3,6 +3,7 @@ package com.mychess.board;
 import com.mychess.pieces.Piece;
 import com.mychess.pieces.PieceColor;
 import com.mychess.pieces.PieceType;
+import javax.swing.JOptionPane;
 
 public class Board {
     private Piece[][] grid = new Piece[8][8];
@@ -57,8 +58,38 @@ public class Board {
             setPiece(torow, tocol, piece);
             setPiece(fromrow, fromcol, null);
             piece.markMoved();
+            if (piece.getType() == PieceType.PAWN) {
+                promotePawn(torow, tocol);
+            }
         }
 
+    }
+
+    void promotePawn(int row, int col) {
+        Piece piece = getPiece(row, col);
+        if (piece.getType() == PieceType.PAWN && piece.getcolor() == PieceColor.WHITE && row == 0) {
+            setPiece(row, col, new Piece(PieceColor.WHITE, getuserChoice()));
+        }
+        if (piece.getType() == PieceType.PAWN && piece.getcolor() == PieceColor.BLACK && row == 7) {
+            setPiece(row, col, new Piece(PieceColor.BLACK, getuserChoice()));
+        }
+    }
+    PieceType getuserChoice(){
+        String optionPane = "Choose a piece for promotion:";
+        String[] options = {"Queen", "Rook", "Bishop", "Knight"};
+        int choice = JOptionPane.showOptionDialog(null, optionPane, "Pawn Promotion", JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, options, options[0]);
+        switch (choice) {
+            case 0:
+                return PieceType.QUEEN;
+            case 1:
+                return PieceType.ROOK;
+            case 2:
+                return PieceType.BISHOP;
+            case 3:
+                return PieceType.KNIGHT;
+            default:
+                return PieceType.QUEEN; // Default to Queen if no valid choice is made
+        }
     }
 
     public boolean isValidMove(int fromrow, int fromcol, int torow, int tocol) {
@@ -141,7 +172,8 @@ public class Board {
         }
         if (Math.abs(fromcol - tocol) == 2 && torow == fromrow && !getPiece(fromrow, fromcol).hasMoved()) {
             System.out.println(fromcol + "" + tocol);
-            if (tocol > fromcol && getPiece(torow, 7)!=null && getPiece(torow, 7).getType() == PieceType.ROOK && !getPiece(torow, 7).hasMoved()) {
+            if (tocol > fromcol && getPiece(torow, 7) != null && getPiece(torow, 7).getType() == PieceType.ROOK
+                    && !getPiece(torow, 7).hasMoved()) {
                 int rookCol = 7;
                 if (isPathClear(fromrow, fromcol, torow, rookCol)
                         && !isUnderAttack(fromrow, fromcol, getPiece(fromrow, fromcol).getcolor().opposite())) {
@@ -149,7 +181,8 @@ public class Board {
                     return true;
                 }
             }
-            if (tocol < fromcol && getPiece(torow, 0)!=null &&   getPiece(torow, 0).getType() == PieceType.ROOK && !getPiece(torow, 0).hasMoved()) {
+            if (tocol < fromcol && getPiece(torow, 0) != null && getPiece(torow, 0).getType() == PieceType.ROOK
+                    && !getPiece(torow, 0).hasMoved()) {
                 int rookCol = 0;
                 if (isPathClear(fromrow, fromcol, torow, rookCol)
                         && !isUnderAttack(fromrow, fromcol, getPiece(fromrow, fromcol).getcolor().opposite())) {
@@ -169,22 +202,28 @@ public class Board {
                 if (getPiece(i, j) != null && getPiece(i, j).getcolor() == attacker) {
                     switch (getPiece(i, j).getType()) {
                         case ROOK:
-                            if (isValidRookMove(i, j, row, col)) return true;
+                            if (isValidRookMove(i, j, row, col))
+                                return true;
                             break;
                         case BISHOP:
-                            if(isValidBishopMove(i, j, row, col)) return true;
+                            if (isValidBishopMove(i, j, row, col))
+                                return true;
                             break;
                         case QUEEN:
-                            if(isValidQueenMove(i, j, row, col)) return true;
+                            if (isValidQueenMove(i, j, row, col))
+                                return true;
                             break;
                         case KNIGHT:
-                            if(isValidKnightMove(i, j, row, col)) return true;
+                            if (isValidKnightMove(i, j, row, col))
+                                return true;
                             break;
                         case PAWN:
-                            if(isValidPawnMove(i, j, row, col)) return true;
+                            if (isValidPawnMove(i, j, row, col))
+                                return true;
                             break;
                         case KING:
-                            if(isValidKingMove(i, j, row, col)) return true;
+                            if (isValidKingMove(i, j, row, col))
+                                return true;
                             break;
                     }
                 }
