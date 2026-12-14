@@ -113,7 +113,7 @@ public class LoadGamePanel extends JPanel {
         list = JDBC.getAllSavedGames();
         for( SavedGame game :list){
         tablemodel.addRow(new Object[] {
-                game.name(),
+                game.name()+" "+game.id(),
                 game.currentTurn(),
                 game.savedAt()
         });

@@ -155,7 +155,7 @@ public class ChessBoard extends JPanel {
     }
     void saveGame(){
 
-        boolean saved = JDBC.saveGame("SaveGAme", board.serialize(), currentTurn);
+        boolean saved = JDBC.saveGame("SaveGame", board.serialize(), currentTurn);
         if(saved) System.out.println("Saved Succesfully");
         else{
             System.out.println("Unable to Save");
