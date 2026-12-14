@@ -63,9 +63,4 @@ The image files are copied to the classpath because the application loads them f
 
 Saved games currently use the name `SaveGame`; the application does not prompt for a custom name.
 
-## Current limitations
 
-- Check, checkmate, and en passant are not implemented.
-- Move validation does not enforce all standard chess legality rules, including all king-safety and castling restrictions. This is a learning project and should not be treated as a complete tournament-rules chess engine.
-- No automated test suite is included in the repository.
-- Database errors are printed to the console; database-backed features require a reachable, correctly configured MySQL server.
