@@ -11,7 +11,7 @@ import javax.swing.JPanel;
 public class ChessFrame {
 
     public static void initFrame() {
-        JFrame jframe = new JFrame("Chess 1.0.1 beta");
+        JFrame jframe = new JFrame("Chess 1.0.0");
 
         CardLayout cardLayout = new CardLayout();
         JPanel masterPanel = new JPanel(cardLayout);
