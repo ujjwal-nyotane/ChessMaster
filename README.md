@@ -63,4 +63,8 @@ The image files are copied to the classpath because the application loads them f
 
 Saved games currently use the name `SaveGame`; the application does not prompt for a custom name.
 
+## Authors
+Ujjwal
+Ujjwal Nyotane
+
 
