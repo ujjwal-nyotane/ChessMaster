@@ -52,13 +52,13 @@ public class JDBC {
 
             Connection con = DriverManager.getConnection(url, username, password);
             PreparedStatement statement = con.prepareStatement("""
-                Select true as exists from saved_games where id = ?;
+                Select count(*) from saved_games where id = ?;
             """);
 
             statement.setInt(1, id);
             ResultSet resultst = statement.executeQuery();
             while (resultst.next()) {
-                Exists = resultst.getBoolean("exists");
+                Exists = (resultst.getInt(1))>0?true:false;
             }
 
         } catch (Exception e) {
@@ -69,7 +69,7 @@ public class JDBC {
             try {
                 Connection con = DriverManager.getConnection(url, username, password);
                 PreparedStatement statement = con.prepareStatement("""
-                            update ?,?,?  from saved_games where id = ?;
+                            update saved_games set name=?,board_state=?,current_Turn=? where id = ?;
                         """);
                 statement.setString(1, name);
                 statement.setString(2, boardState);
@@ -149,6 +149,24 @@ public class JDBC {
             e.printStackTrace();
         }
         return savedGamesList;
+    }
+    public static int newId() {
+        int id = -1;
+        try {
+            Connection con = DriverManager.getConnection(url, username, password);
+            PreparedStatement statement = con.prepareStatement("""
+                        select max(id) from saved_games;
+                    """);
+            ResultSet result = statement.executeQuery();
+            while (result.next()) {
+                id = result.getInt(1);
+            }
+            con.close();
+        } catch (SQLException e) {
+            System.out.println("Error while fetching the rows ");
+            e.printStackTrace();
+        }
+        return id + 1;
     }
 
 }

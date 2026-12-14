@@ -7,6 +7,7 @@ import java.awt.FlowLayout;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
+import com.mychess.database.JDBC;
 
 public class ChessFrame {
 
@@ -19,7 +20,7 @@ public class ChessFrame {
         ChessBoard chessBoard = new ChessBoard(() -> {
             cardLayout.show(masterPanel, "MENU");
         },
-    10);
+    JDBC.newId());
         LoadGamePanel loadGamePanel = new LoadGamePanel(() -> {
             cardLayout.show(masterPanel, "GAME");
         }, () -> {
