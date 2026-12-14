@@ -18,7 +18,8 @@ public class ChessFrame {
 
         ChessBoard chessBoard = new ChessBoard(() -> {
             cardLayout.show(masterPanel, "MENU");
-        });
+        },
+    10);
         LoadGamePanel loadGamePanel = new LoadGamePanel(() -> {
             cardLayout.show(masterPanel, "GAME");
         }, () -> {

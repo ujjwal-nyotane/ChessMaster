@@ -28,7 +28,8 @@ public class ChessBoard extends JPanel {
     private Runnable backtomenu;
     private int gameid;
     
-    public ChessBoard(Runnable backtomenu) {
+    public ChessBoard(Runnable backtomenu,int gameid) {
+        this.gameid=gameid;
         this.backtomenu = backtomenu;
         this.board = new Board();
         setLayout(new BorderLayout());
@@ -147,7 +148,8 @@ public class ChessBoard extends JPanel {
         return isFlipped() ? 7 - coord : coord;
     }
     
-    public void loadGame(String board_str, PieceColor currentturn){
+    public void loadGame(int id,String board_str, PieceColor currentturn){
+        gameid=id;
         board = Board.deserialize(board_str);
         currentTurn = currentturn;
         updateBoard();
@@ -155,7 +157,7 @@ public class ChessBoard extends JPanel {
     }
     void saveGame(){
 
-        boolean saved = JDBC.saveGame("SaveGame", board.serialize(), currentTurn);
+        boolean saved = JDBC.saveGame(gameid,"SaveGame", board.serialize(), currentTurn);
         if(saved) System.out.println("Saved Succesfully");
         else{
             System.out.println("Unable to Save");

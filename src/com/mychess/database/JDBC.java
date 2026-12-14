@@ -17,6 +17,7 @@ public class JDBC {
     static {
         ensureTableExists();
     }
+
     public static void ensureTableExists() {
 
         try {
@@ -45,24 +46,64 @@ public class JDBC {
 
     }
 
-    public static boolean saveGame(String name, String boardState, PieceColor currentTurn) {
+    public static boolean saveGame(int id, String name, String boardState, PieceColor currentTurn) {
+        boolean Exists = false;
         try {
+
             Connection con = DriverManager.getConnection(url, username, password);
             PreparedStatement statement = con.prepareStatement("""
-                        Insert into saved_games(name,board_state,current_Turn) values(?,?,?);
-                    """);
-            statement.setString(1, name);
-            statement.setString(2, boardState);
-            statement.setString(3, currentTurn.name());
-            int rowAffected = statement.executeUpdate();
-            System.out.println("Game Saved succesfuly rows effected" + rowAffected);
-            con.close();
-            return true;
+                Select true as exists from saved_games where id = ?;
+            """);
 
-        } catch (SQLException e) {
-            System.out.println("Error while saving game");
+            statement.setInt(1, id);
+            ResultSet resultst = statement.executeQuery();
+            while (resultst.next()) {
+                Exists = resultst.getBoolean("exists");
+            }
+
+        } catch (Exception e) {
             e.printStackTrace();
-            return false;
+            System.out.println("Erroro");
+        }
+        if (Exists) {
+            try {
+                Connection con = DriverManager.getConnection(url, username, password);
+                PreparedStatement statement = con.prepareStatement("""
+                            update ?,?,?  from saved_games where id = ?;
+                        """);
+                statement.setString(1, name);
+                statement.setString(2, boardState);
+                statement.setString(3, currentTurn.name());
+                statement.setInt(4, id);
+                int rowAffected = statement.executeUpdate();
+                System.out.println("Game Saved succesfuly rows effected" + rowAffected);
+                con.close();
+                return true;
+
+            } catch (SQLException e) {
+                System.out.println("Error while saving game");
+                e.printStackTrace();
+                return false;
+            }
+        } else {
+            try {
+                Connection con = DriverManager.getConnection(url, username, password);
+                PreparedStatement statement = con.prepareStatement("""
+                            Insert into saved_games(name,board_state,current_Turn) values(?,?,?);
+                        """);
+                statement.setString(1, name);
+                statement.setString(2, boardState);
+                statement.setString(3, currentTurn.name());
+                int rowAffected = statement.executeUpdate();
+                System.out.println("Game Saved succesfuly rows effected" + rowAffected);
+                con.close();
+                return true;
+
+            } catch (SQLException e) {
+                System.out.println("Error while saving game");
+                e.printStackTrace();
+                return false;
+            }
         }
     }
 

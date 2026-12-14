@@ -131,7 +131,7 @@ public class LoadGamePanel extends JPanel {
     }
     public void loadGame(){
         if(selectedRow!=-1){
-            chessBoard.loadGame(list.get(savedGames.convertRowIndexToModel(selectedRow)).boardState(),list.get(savedGames.convertRowIndexToModel(selectedRow)).currentTurn());
+            chessBoard.loadGame(list.get(savedGames.convertRowIndexToModel(selectedRow)).id(),list.get(savedGames.convertRowIndexToModel(selectedRow)).boardState(),list.get(savedGames.convertRowIndexToModel(selectedRow)).currentTurn());
             onStart.run();
         }
     }
